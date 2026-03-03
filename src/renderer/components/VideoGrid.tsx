@@ -6,10 +6,10 @@ import VideoPlayer from './VideoPlayer';
 export default function VideoGrid() {
   const { videos, removeVideo } = usePlayback();
 
-  const { columns } = useMemo(
-    () => calculateGrid(videos.length),
-    [videos.length],
-  );
+  const { columns, rows } = useMemo(() => {
+    const grid = calculateGrid(videos.length);
+    return { columns: grid.columns, rows: Math.ceil(videos.length / grid.columns) };
+  }, [videos.length]);
 
   if (videos.length === 0) {
     return (
@@ -20,27 +20,28 @@ export default function VideoGrid() {
   }
 
   return (
-    <div
-      className="flex-1 overflow-auto p-2"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: `repeat(${columns}, 1fr)`,
-        gap: '0.5rem',
-        transition: 'all 0.3s ease',
-      }}
-    >
-      {videos.map((video) => (
-        <div
-          key={video.videoId}
-          className="w-full"
-          style={{ aspectRatio: '16 / 9', transition: 'all 0.3s ease' }}
-        >
-          <VideoPlayer
-            videoId={video.videoId}
-            onRemove={() => removeVideo(video.videoId)}
-          />
-        </div>
-      ))}
+    <div className="relative min-h-0 flex-1">
+      <div
+        className="absolute inset-0 overflow-hidden p-2"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${columns}, 1fr)`,
+          gridTemplateRows: `repeat(${rows}, 1fr)`,
+          gap: '0.5rem',
+        }}
+      >
+        {videos.map((video) => (
+          <div
+            key={video.videoId}
+            className="h-full w-full overflow-hidden"
+          >
+            <VideoPlayer
+              videoId={video.videoId}
+              onRemove={() => removeVideo(video.videoId)}
+            />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

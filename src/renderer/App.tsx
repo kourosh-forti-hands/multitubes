@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { PlaybackProvider } from './contexts/PlaybackContext';
+import { PlaybackProvider, usePlayback } from './contexts/PlaybackContext';
 import useKeyboardShortcuts from './hooks/useKeyboardShortcuts';
 import NavBar from './components/NavBar';
 import URLInput from './components/URLInput';
@@ -10,10 +10,11 @@ import SessionDialog from './components/SessionDialog';
 
 function AppContent() {
   const [sessionMode, setSessionMode] = useState<'save' | 'load' | null>(null);
+  const { videos } = usePlayback();
   useKeyboardShortcuts();
 
   return (
-    <div className="flex h-screen flex-col bg-gray-50 pt-12 pb-14 dark:bg-gray-900 dark:text-gray-100">
+    <div className={`flex h-screen flex-col bg-gray-50 pt-12 dark:bg-gray-900 dark:text-gray-100 ${videos.length > 0 ? 'pb-14' : ''}`}>
       <NavBar
         onSaveSession={() => setSessionMode('save')}
         onLoadSession={() => setSessionMode('load')}

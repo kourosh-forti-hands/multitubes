@@ -106,7 +106,7 @@ const createWindow = () => {
 
   mainWindow.webContents.on('will-navigate', (event, url) => {
     const parsed = new URL(url);
-    if (isDev && parsed.origin === 'http://localhost:5173') return;
+    if (isDev && parsed.hostname === 'localhost') return;
     if (parsed.protocol === 'file:') return;
     if (!allowedOrigins.includes(parsed.origin)) {
       event.preventDefault();
@@ -122,7 +122,19 @@ const createWindow = () => {
   });
 
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
+    const loadWithRetry = async (retries = 10, delay = 1000) => {
+      for (let i = 0; i < retries; i++) {
+        try {
+          await mainWindow!.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
+          return;
+        } catch {
+          if (i < retries - 1) {
+            await new Promise((r) => setTimeout(r, delay));
+          }
+        }
+      }
+    };
+    loadWithRetry();
   } else {
     mainWindow.loadFile(
       path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
